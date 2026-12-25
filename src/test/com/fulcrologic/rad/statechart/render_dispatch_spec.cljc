@@ -49,7 +49,7 @@
 
      (defsc WidgetRoot [_this {:root/keys [form]}]
        {:query         [{:root/form (comp/get-query WidgetForm)}
-                        [::app/active-remotes '_]]
+                        [:com.fulcrologic.fulcro.application/active-remotes '_]]
         :initial-state {:root/form {}}}
        (when form (ui-widget-form form)))
 
@@ -60,7 +60,7 @@
              tid (tempid/tempid)]
          (rad-app/install-statecharts! app {:event-loop? :immediate})
          (form/start-form! app tid WidgetForm)
-         (swap! (::app/state-atom app) assoc :root/form [:rd-widget/id tid])
+         (swap! (:com.fulcrologic.fulcro.application/state-atom app) assoc :root/form [:rd-widget/id tid])
          (h/render-frame! app)
          (h/hiccup-frame app)))
 
@@ -106,7 +106,7 @@
        (let [app   (h/build-test-app {:root-class GadgetRoot})
              ident [:rd-gadget/id #uuid "00000000-0000-0000-0000-00000000000a"]]
          (upstream-app/install-ui-controls! app legacy-controls)
-         (swap! (::app/state-atom app)
+         (swap! (:com.fulcrologic.fulcro.application/state-atom app)
            (fn [s]
              (-> s
                (assoc-in ident {:rd-gadget/id (second ident) :rd-gadget/name "Gizmo"})
