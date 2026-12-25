@@ -508,7 +508,7 @@
                               (not= current-table-count last-table-count)
                               (< last-load-time (- now-ms cache-exp-ms)))
         user-expired?       (?! load-cache-expired? nil looks-stale?)]
-    (if (boolean user-expired?)
+    (if (some? user-expired?)
       user-expired?
       looks-stale?)))
 
