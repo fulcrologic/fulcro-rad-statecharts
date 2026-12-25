@@ -30,11 +30,11 @@
 
     "handles string ident values"
     (session/ident->session-id [:thing/name "hello"])
-    => :com.fulcrologic.rad.sc/thing_name--hello
+    => :com.fulcrologic.rad.sc/thing_name--Shello
 
-    "handles keyword ident values (strips dots for valid keyword names)"
+    "handles keyword ident values (encodes dots and slashes)"
     (session/ident->session-id [:report/id :myapp.ui/AccountList])
-    => :com.fulcrologic.rad.sc/report_id--KWmyappuiAccountList
+    => :com.fulcrologic.rad.sc/report_id--KWmyapp_46_ui_47_AccountList
 
     "handles simple keyword ident values"
     (session/ident->session-id [:container/id :dashboard])
