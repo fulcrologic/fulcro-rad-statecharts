@@ -139,7 +139,8 @@
   nil)
 
 (defn resume-children-expr
-  "Broadcasts :event/resume to all children and re-initializes container parameters."
+  "Broadcasts :event/resume to all children and re-initializes container parameters. A control takes its value from
+   the route; otherwise it keeps its current value, unless it has `:retain? false`; otherwise it takes its default."
   [env data _event-name event-data]
   (let [app            (:fulcro/app env)
         ContainerClass (container-class data)
@@ -147,13 +148,15 @@
         controls       (control/component-controls ContainerClass)]
     (broadcast-children! env data :event/resume {:route-params route-params})
     (reduce-kv
-      (fn [ops control-key {:keys [default-value]}]
-        (let [v (cond
-                  (contains? route-params control-key) (get route-params control-key)
-                  (not (nil? default-value)) (?! default-value app))]
+      (fn [ops control-key {:keys [default-value retain?]}]
+        (let [value-path    [:com.fulcrologic.rad.control/id control-key :com.fulcrologic.rad.control/value]
+              current-value (when-not (false? retain?) (get-in (:fulcro/state-map data) value-path))
+              v             (cond
+                              (contains? route-params control-key) (get route-params control-key)
+                              (some? current-value) current-value
+                              (not (nil? default-value)) (?! default-value app))]
           (if-not (nil? v)
-            (conj ops (fops/apply-action assoc-in
-                        [:com.fulcrologic.rad.control/id control-key :com.fulcrologic.rad.control/value] v))
+            (conj ops (fops/apply-action assoc-in value-path v))
             ops)))
       []
       controls)))
