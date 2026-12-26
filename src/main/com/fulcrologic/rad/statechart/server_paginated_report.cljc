@@ -247,12 +247,18 @@
    (ops/assign :point-in-time (dt/now))])
 
 (defn resume-server-paginated-expr
-  "Expression: Resume a server-paginated report."
+  "Expression: Resume a server-paginated report. Cached pages belong to the previous parameters and
+   point in time, so they are dropped."
   [env data _event-name event-data]
   (let [Report     (report/report-class data)
         pit-view?  (comp/component-options Report ::point-in-time-view?)
         start-time (when pit-view? (dt/now))
-        init-ops   (report/initialize-params-expr env data _event-name event-data)]
+        init-ops   (conj (report/initialize-params-expr env data _event-name event-data)
+                     (fops/apply-action
+                       (fn [sm]
+                         (-> sm
+                           (assoc-in (report/resolve-alias-path data :page-cache) {})
+                           (assoc-in (report/resolve-alias-path data :total-results) nil)))))]
     (cond-> init-ops
       start-time (conj (ops/assign :point-in-time start-time)))))
 
