@@ -896,7 +896,7 @@
   [FormClass form-ident state-map]
   (let [form-options    (rc/component-options FormClass)
         attributes      (get form-options fo/attributes)
-        subforms        (expr-subform-options form-options nil)
+        subforms        (fo/subform-options form-options)
         possible-keys   (when subforms (set (keys subforms)))
         form-value      (get-in state-map form-ident)
         attrs-to-create (when (and attributes possible-keys)
@@ -1006,12 +1006,12 @@
         after-load-ops (when (fn? after-load)
                          (after-load env data form-ident))]
     (log/debug "Loaded. Marking the form complete.")
-    (into
-      (into (clear-server-errors-ops)
-        [(fops/apply-action fs/add-form-config* FormClass form-ident {:destructive? true})])
+    (into (clear-server-errors-ops)
       (concat
-        (mark-complete-ops form-ident)
+        ;; Before the form config, so that the new children are part of the pristine form.
         (build-autocreate-ops FormClass form-ident state-map)
+        [(fops/apply-action fs/add-form-config* FormClass form-ident {:destructive? true})]
+        (mark-complete-ops form-ident)
         (build-ui-props-ops FormClass form-ident)
         (derive-fields-ops data {:form-key form-key :form-ident form-ident})
         (or after-load-ops [])))))
