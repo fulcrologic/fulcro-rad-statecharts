@@ -1131,9 +1131,9 @@
           :error-event :event/save-failed})])))
 
 (defn on-saved-expr
-  "Expression that runs after a successful save. Marks form as pristine,
-   rewrites the URL for create saves, invokes any saved triggers, and
-   executes on-saved transactions."
+  "Expression that runs after a successful save. Rewrites the URL for create saves,
+   invokes any saved triggers, marks the form as pristine, and executes on-saved
+   transactions."
   [env data _event-name _event-data]
   (let [route-update (created-form-route-update data)
         form-ident   (or (:current-ident route-update) (actor-ident data))
@@ -1167,7 +1167,8 @@
                              txn     (eql/ast->query new-ast)]
                          (log/debug "Running on-saved tx:" txn)
                          (rc/transact! app txn)))]
-    (into base-ops (concat (or route-ops []) (or saved-ops [])))))
+    ;; Pristine last, so that changes made by the :saved trigger don't leave the form dirty.
+    (into [] (concat route-ops saved-ops base-ops))))
 
 (defn on-save-failed-expr
   "Expression that handles save failure. Stores the `::form/errors` from the save mutation's return value in the
